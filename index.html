@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111113">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DUE">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<link rel="apple-touch-icon" sizes="152x152" href="./icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="./icons/icon-167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+<title>DUE · Guía de Estudio</title>
+<style>
+:root{
+  --bg:#111113;--bg2:#1a1a1f;--bg3:#17171c;
+  --bd:rgba(255,255,255,.07);
+  --t:#e2e2e8;--t2:#c8c8d4;--mu:#777;--di:#444;
+  --blue:#6aaef5;--blue-bg:#0d2240;
+  --grn:#74c94a;--grn-bg:#152510;
+  --orn:#f0a84a;--orn-bg:#3a2a10;
+  --pnk:#e07aaa;--pnk-bg:#2d1526;
+  --tel:#4dd4a0;--tel-bg:#0c2820;
+  --pur:#a89af5;--pur-bg:#1e1a38;
+  --red:#e07050;--red-bg:#2a1208;
+  --hdr:57px;--nav:56px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:-webkit-fill-available}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;
+  background:var(--bg);color:var(--t);
+  min-height:100svh;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── HEADER ── */
+.app-hdr{
+  position:fixed;top:0;left:0;right:0;
+  padding-top:env(safe-area-inset-top,0px);
+  background:rgba(17,17,19,.9);
+  backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:.5px solid var(--bd);
+  z-index:60;
+}
+.hdr-inner{padding:10px 16px 9px}
+.hdr-title{display:block;font-size:15px;font-weight:700;letter-spacing:-.3px}
+.hdr-sub{display:block;font-size:10.5px;color:var(--di);margin-top:1px}
+
+/* ── CONTENT ── */
+.content{
+  padding-top:calc(env(safe-area-inset-top,0px) + var(--hdr) + 4px);
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--nav) + 20px);
+  padding-left:12px;padding-right:12px;
+  max-width:640px;margin:0 auto;
+}
+
+/* ── PANELS ── */
+.tp{display:none}
+.tp.act{display:block;animation:up .2s ease}
+@keyframes up{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.ptitle{font-size:21px;font-weight:700;letter-spacing:-.5px;margin:14px 0 2px}
+.psub{font-size:11px;color:var(--di);margin-bottom:14px;line-height:1.45}
+
+/* ── BLOQUE ── */
+.bloque{
+  background:var(--bg2);
+  border:.5px solid var(--bd);
+  border-radius:14px;margin-bottom:8px;overflow:hidden;
+}
+.bhdr{
+  display:flex;align-items:center;gap:9px;
+  padding:12px 13px;cursor:pointer;
+  -webkit-user-select:none;user-select:none;
+  min-height:52px;
+}
+.bhdr:active{background:rgba(255,255,255,.03)}
+.bnum{
+  flex-shrink:0;font-size:10px;font-weight:700;
+  padding:3px 8px;border-radius:20px;letter-spacing:.02em;
+}
+.btitle{font-size:13px;font-weight:500;color:var(--t);flex:1;line-height:1.3}
+.bsub{font-size:10px;color:var(--di);flex-shrink:0;text-align:right;max-width:88px;line-height:1.3}
+.chev{flex-shrink:0;font-size:11px;color:var(--di);transition:transform .26s cubic-bezier(.4,0,.2,1)}
+.bloque.open .chev{transform:rotate(180deg)}
+
+/* animated height */
+.bbody{
+  display:grid;grid-template-rows:0fr;
+  transition:grid-template-rows .26s cubic-bezier(.4,0,.2,1);
+}
+.bbody.show{grid-template-rows:1fr;border-top:.5px solid var(--bd)}
+.binner{min-height:0;overflow:hidden;padding:13px 13px 15px}
+
+/* ── LOGICA ── */
+.logica{
+  font-size:11.5px;color:var(--mu);font-style:italic;line-height:1.55;
+  padding:8px 10px 8px 12px;
+  border-left:2px solid #333;background:var(--bg3);
+  border-radius:0 8px 8px 0;margin-bottom:12px;
+}
+
+/* ── FASE ── */
+.fase{
+  background:var(--bg3);border:.5px solid var(--bd);
+  border-radius:10px;padding:10px 12px;
+  margin-bottom:7px;font-size:12.5px;line-height:1.55;color:var(--t2);
+}
+.fase:last-child{margin-bottom:0}
+.flabel{
+  font-weight:700;font-size:10px;color:var(--di);
+  text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;
+}
+.fase strong{color:var(--t);font-weight:600}
+
+/* ── MISC ── */
+.divider{border:none;border-top:.5px solid var(--bd);margin:10px 0}
+.item{font-size:12.5px;color:var(--t2);margin-bottom:7px;line-height:1.55}
+.item:last-child{margin-bottom:0}
+.item strong{font-weight:600;color:var(--t)}
+
+/* ── GRID 2 ── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.mc{background:var(--bg3);border:.5px solid var(--bd);border-radius:10px;padding:9px 10px}
+.cargo{font-weight:600;font-size:11.5px;color:var(--t);margin-bottom:3px}
+.decide{font-size:11px;color:#888;line-height:1.5}
+
+/* ── TAGS ── */
+.tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;margin:0 2px;white-space:nowrap;vertical-align:middle}
+.tu{background:var(--orn-bg);color:var(--orn)}
+.tmq{background:var(--blue-bg);color:var(--blue)}
+.tabs{background:var(--pnk-bg);color:var(--pnk)}
+.ts{background:var(--grn-bg);color:var(--grn)}
+
+/* ── ACCENT COLOURS ── */
+.c01{border-left:3px solid #2a5fa0}.c01 .bnum{background:var(--blue-bg);color:var(--blue)}
+.c02{border-left:3px solid #8a5c1a}.c02 .bnum{background:var(--orn-bg);color:var(--orn)}
+.c03{border-left:3px solid #3a6e18}.c03 .bnum{background:var(--grn-bg);color:var(--grn)}
+.c04{border-left:3px solid #5248a0}.c04 .bnum{background:var(--pur-bg);color:var(--pur)}
+.c05{border-left:3px solid #15704e}.c05 .bnum{background:var(--tel-bg);color:var(--tel)}
+.c06{border-left:3px solid #8a3a20}.c06 .bnum{background:var(--red-bg);color:var(--red)}
+.c07{border-left:3px solid #3a6e18}.c07 .bnum{background:var(--grn-bg);color:var(--grn)}
+.c08{border-left:3px solid #5248a0}.c08 .bnum{background:var(--pur-bg);color:var(--pur)}
+.ca{border-left:3px solid #c94a7a}.ca .bnum{background:#2a0e1a;color:#f07aaa}
+.cb{border-left:3px solid #4a7ac9}.cb .bnum{background:#0e1a2a;color:#7aaaf0}
+.cc{border-left:3px solid #c9a04a}.cc .bnum{background:#2a1e0e;color:#f0c07a}
+.cd{border-left:3px solid #4ac9a0}.cd .bnum{background:#0e2a20;color:#7af0d0}
+.ce{border-left:3px solid #a04ac9}.ce .bnum{background:#1e0e2a;color:#c07af0}
+
+/* ── QUIZ CONTROLS ── */
+.qctrl{display:flex;gap:7px;margin-bottom:11px;flex-wrap:wrap}
+.btn{
+  padding:7px 13px;border-radius:10px;font-size:12px;font-weight:500;
+  cursor:pointer;border:.5px solid rgba(255,255,255,.1);
+  background:var(--bg2);color:var(--t2);
+  -webkit-user-select:none;user-select:none;
+}
+.btn:active{opacity:.65}
+.btn.pr{background:var(--blue-bg);border-color:#2a5090;color:var(--blue)}
+
+/* ── FLASHCARDS ── */
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qcard{
+  background:var(--bg2);border:.5px solid rgba(255,255,255,.08);
+  border-radius:12px;padding:12px 11px;cursor:pointer;
+  min-height:74px;display:flex;flex-direction:column;justify-content:center;
+  transition:background .15s,border-color .15s;
+  -webkit-user-select:none;user-select:none;
+}
+.qcard:active{background:var(--bg3)}
+.qcard.rev{background:var(--tel-bg);border-color:#1a5030}
+.qcard .fr{font-size:12.5px;font-weight:500;color:var(--t);line-height:1.35}
+.qcard .bk{font-size:11.5px;color:var(--tel);margin-top:7px;line-height:1.45;display:none}
+.qcard.rev .bk{display:block}
+.qcard .ht{font-size:10px;color:var(--di);margin-top:4px}
+.qcard.rev .ht{display:none}
+
+/* ── LIST GRID ── */
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.li{background:var(--bg3);border:.5px solid var(--bd);border-radius:10px;padding:10px 11px;font-size:12px;color:var(--t2);line-height:1.4}
+.li .num{font-size:9.5px;font-weight:600;color:var(--di);margin-bottom:3px}
+.li strong{font-weight:600;color:var(--t);display:block;margin-bottom:2px}
+.li span{font-size:11px;color:#888}
+
+/* ── BAND ── */
+.band{border-radius:8px;padding:7px 11px;margin-bottom:8px;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.b-blue{background:var(--blue-bg);color:var(--blue)}
+.b-grn{background:var(--grn-bg);color:var(--grn)}
+.b-orn{background:var(--orn-bg);color:var(--orn)}
+.b-pur{background:var(--pur-bg);color:var(--pur)}
+.b-tel{background:var(--tel-bg);color:var(--tel)}
+.b-red{background:var(--red-bg);color:var(--red)}
+
+/* ── BOTTOM NAV ── */
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(14,14,16,.93);
+  backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-top:.5px solid rgba(255,255,255,.08);
+  display:flex;align-items:stretch;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  z-index:100;
+}
+.ni{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:3px;padding:6px 2px 4px;
+  min-height:var(--nav);cursor:pointer;
+  border:none;background:none;color:inherit;
+  -webkit-user-select:none;user-select:none;
+}
+.ni:active{opacity:.5}
+.ni-ico{font-size:19px;line-height:1;display:block}
+.ni-lbl{font-size:9.5px;font-weight:500;color:var(--di);letter-spacing:-.01em;display:block}
+.ni.act .ni-lbl{color:var(--blue)}
+.ni.act .ni-ico{filter:drop-shadow(0 0 4px var(--blue))}
+
+/* ── RESPONSIVE ── */
+@media(min-width:480px){
+  .qgrid{grid-template-columns:repeat(3,1fr)}
+  .lgrid{grid-template-columns:repeat(3,1fr)}
+  .grid2{grid-template-columns:repeat(3,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="app-hdr">
+  <div class="hdr-inner">
+    <span class="hdr-title">DUE · Guía de Estudio</span>
+    <span class="hdr-sub">Derecho de la UE · UPV/EHU · Examen oral 22 may 2026</span>
+  </div>
+</header>
+
+<main class="content">
+
+<!-- ═══════════════ TAB 1: PROCEDIMIENTOS ═══════════════ -->
+<div class="tp act" id="t1">
+  <p class="ptitle">Procedimientos y Mayorías</p>
+  <p class="psub">Arts. 289, 294 TFUE · Toca cada bloque para expandir</p>
+
+  <div class="bloque c01" id="b1">
+  <div class="bhdr" onclick="tog('b1')"><span class="bnum">01</span><span class="btitle">Procedimiento Legislativo Ordinario</span><span class="bsub">PLO · Arts. 289.1 y 294</span><span class="chev">▾</span></div>
+  <div class="bbody" id="b1-body"><div class="binner">
+    <p class="logica">PE y Consejo al mismo nivel. La Comisión propone y los dos co-legisladores tienen que ponerse de acuerdo. Hay hasta 3 rondas antes de que el acto muera.</p>
+    <div class="fase"><div class="flabel">Iniciativa</div>Monopolio de la Comisión. Excepcionalmente: ¼ EM (materia penal) o el PE puede solicitar a la Comisión que proponga.</div>
+    <div class="fase"><div class="flabel">1ª Lectura — sin plazo</div>PE aprueba posición <span class="tag ts">may. simple</span>. Si el Consejo acepta <span class="tag tmq">MQC</span> → acto adoptado. Si no, aprueba su posición → 2ª lectura.</div>
+    <div class="fase"><div class="flabel">2ª Lectura — 3 meses</div>El PE: (1) aprobar → adoptado; (2) rechazar <span class="tag tabs">may. absoluta</span> → veto definitivo; (3) enmendar <span class="tag tabs">may. absoluta</span> → vuelve al Consejo.</div>
+    <div class="fase"><div class="flabel">Comité de Conciliación — 21 días</div>Si el Consejo no acepta enmiendas: comité paritario PE+Consejo, Comisión media. Sin texto conjunto en 21 días → acto muerto.</div>
+    <div class="fase"><div class="flabel">3ª Lectura — 6 semanas</div>Texto conjunto: PE <span class="tag ts">may. simple</span> + Consejo <span class="tag tmq">MQC</span> deben ratificarlo sin cambios. Si uno rechaza → acto no adoptado.</div>
+  </div></div></div>
+
+  <div class="bloque c02" id="b2">
+  <div class="bhdr" onclick="tog('b2')"><span class="bnum">02</span><span class="btitle">Procedimiento Especial de Aprobación</span><span class="bsub">Art. 289.2 · Dictamen conforme</span><span class="chev">▾</span></div>
+  <div class="bbody" id="b2-body"><div class="binner">
+    <p class="logica">El Consejo controla el contenido; el PE solo tiene el botón de veto. No hay lecturas ni enmiendas: o aprueba el bloque entero o lo bloquea.</p>
+    <div class="item"><strong>Consejo:</strong> <span class="tag tu">unanimidad</span> en todos los casos.</div>
+    <div class="item"><strong>PE:</strong> <span class="tag tabs">may. absoluta de miembros</span> — aprueba o veta en bloque, sin enmiendas.</div>
+    <hr class="divider">
+    <div class="item">Materias: <strong>MFP</strong> (art. 312) · <strong>Art. 352 TFUE</strong> (cláusula de imprevisión) · <strong>Adhesión de EM</strong> (art. 49 TUE) · <strong>Cooperación reforzada</strong> (art. 329.1)</div>
+  </div></div></div>
+
+  <div class="bloque c03" id="b3">
+  <div class="bhdr" onclick="tog('b3')"><span class="bnum">03</span><span class="btitle">Procedimiento Especial de Consulta</span><span class="bsub">Art. 289.2 TFUE</span><span class="chev">▾</span></div>
+  <div class="bbody" id="b3-body"><div class="binner">
+    <p class="logica">Los Estados mandan al 100%. El PE opina pero nadie está obligado a hacerle caso. Eso sí: el Consejo debe esperar el dictamen — si no lo pide, el TJUE anula la ley por vicio de forma.</p>
+    <div class="item"><strong>Consejo:</strong> <span class="tag tu">unanimidad</span>. Puede ignorar el dictamen del PE.</div>
+    <div class="item"><strong>PE:</strong> dictamen consultivo <span class="tag ts">may. simple</span> — no vinculante.</div>
+    <hr class="divider">
+    <div class="item">Materias: <strong>Fiscalidad</strong> (armonización IVA, art. 113 TFUE) · <strong>Derecho de familia transfronterizo</strong> (art. 81.3 TFUE)</div>
+  </div></div></div>
+
+  <div class="bloque c04" id="b4">
+  <div class="bhdr" onclick="tog('b4')"><span class="bnum">04</span><span class="btitle">Nombramientos — Altos cargos</span><span class="bsub">Arts. 15,17,18 TUE · 228,283 TFUE</span><span class="chev">▾</span></div>
+  <div class="bbody" id="b4-body"><div class="binner">
+    <p class="logica">El Consejo Europeo es el gran elector. El PE interviene como ratificador en los cargos de mayor peso democrático.</p>
+    <div class="grid2">
+      <div class="mc"><div class="cargo">Pte. Consejo Europeo</div><div class="decide"><span class="tag tmq">MQC</span> del CE. PE: sin participación. Mandato 2,5 años (ren. 1 vez).</div></div>
+      <div class="mc"><div class="cargo">Pte. de la Comisión</div><div class="decide">CE propone por <span class="tag tmq">MQC</span> → PE elige por <span class="tag tabs">may. absoluta</span>. Si rechaza → CE tiene 1 mes para nuevo candidato.</div></div>
+      <div class="mc"><div class="cargo">Alta Representante</div><div class="decide"><span class="tag tmq">MQC</span> del CE + aprobación del Pte. Comisión. PE: sin participación formal.</div></div>
+      <div class="mc"><div class="cargo">Comisión (colegio)</div><div class="decide">Lista por <span class="tag tmq">MQC</span> Consejo + Pte. electo → PE vota <span class="tag ts">may. simple</span>. Nombram. formal: <span class="tag tmq">MQC</span> del CE.</div></div>
+      <div class="mc"><div class="cargo">Comité Ejecutivo BCE</div><div class="decide"><span class="tag tmq">MQC</span> CE — solo zona euro. PE: consulta preceptiva. <strong>8 años no renovable.</strong></div></div>
+      <div class="mc"><div class="cargo">Defensor del Pueblo / Pte. PE</div><div class="decide">Los elige el propio PE entre sus miembros. Mandato 5 / 2,5 años.</div></div>
+    </div>
+  </div></div></div>
+
+  <div class="bloque c05" id="b5">
+  <div class="bhdr" onclick="tog('b5')"><span class="bnum">05</span><span class="btitle">Presupuesto — "Quién paga y quién aprueba"</span><span class="bsub">Arts. 311,312,314,319 TFUE</span><span class="chev">▾</span></div>
+  <div class="bbody" id="b5-body"><div class="binner">
+    <p class="logica">Dos niveles: el marco de 7 años fija los techos; el presupuesto anual los desarrolla. PE y Consejo son co-autoridad presupuestaria.</p>
+    <div class="fase"><div class="flabel">MFP — marco plurianual (mín. 5 años)</div>Comisión propone → Consejo <span class="tag tu">unanimidad</span> → PE <span class="tag tabs">may. absoluta</span>. Fija techos máximos de gasto.</div>
+    <div class="fase"><div class="flabel">Presupuesto anual (art. 314)</div>Lógica bicameral igual que el PLO. El PE tiene <strong>veto absoluto</strong>. Si no hay presupuesto → dozavas partes del año anterior.</div>
+    <div class="fase"><div class="flabel">Descargo (art. 319)</div>PE aprueba o deniega la gestión de la Comisión, a recomendación del Consejo y previa auditoría del TC. Si deniega → presión política, sin efecto jurídico automático de dimisión.</div>
+    <div class="fase"><div class="flabel">Recursos propios (art. 311)</div>Comisión propone → Consejo <span class="tag tu">unanimidad</span> → PE: consulta preceptiva (no vinculante). Entra en vigor con ratificación de todos los EM.</div>
+  </div></div></div>
+
+  <div class="bloque c06" id="b6">
+  <div class="bhdr" onclick="tog('b6')"><span class="bnum">06</span><span class="btitle">Revisión de Tratados, Adhesión y Retirada</span><span class="bsub">Arts. 48, 49, 50 TUE</span><span class="chev">▾</span></div>
+  <div class="bbody" id="b6-body"><div class="binner">
+    <p class="logica">Tocar el Derecho originario es lo más solemne que existe. Hay tres vías de revisión, de más a menos formal.</p>
+    <div class="fase"><div class="flabel">Revisión ordinaria (art. 48.2–5)</div>Propone cualquier EM, PE o Comisión → Convención → CIG → tratado modificativo → <strong>ratificación de todos los EM</strong>.</div>
+    <div class="fase"><div class="flabel">Revisión simplificada (art. 48.6)</div>Solo Parte III TFUE (políticas). <span class="tag tu">Unanimidad</span> del CE, previa consulta al PE. <strong>No puede ampliar competencias.</strong></div>
+    <div class="fase"><div class="flabel">Cláusulas pasarela (art. 48.7)</div><span class="tag tu">Unanimidad</span> del CE + <span class="tag tabs">may. absoluta</span> del PE. Cualquier parlamento nacional puede bloquearlo en <strong>6 meses</strong>.</div>
+    <div class="fase"><div class="flabel">Adhesión (art. 49 TUE)</div>Solicitud al <strong>Consejo</strong> (no a la Comisión). Criterios de Copenhague. <span class="tag tu">Unanimidad</span> Consejo + <span class="tag tabs">may. absoluta</span> PE. Entra en vigor: ratificación todos los EM + candidato.</div>
+    <div class="fase"><div class="flabel">Retirada (art. 50 TUE)</div>Decisión unilateral del EM. Acuerdo: <span class="tag tmq">MQC</span> Consejo + aprobación PE. Sin acuerdo en <strong>2 años → retirada automática</strong> (prorrogable unanimidad CE). Ej.: Brexit.</div>
+  </div></div></div>
+
+  <div class="bloque c07" id="b7">
+  <div class="bhdr" onclick="tog('b7')"><span class="bnum">07</span><span class="btitle">Acuerdos Internacionales — La UE hacia fuera</span><span class="bsub">Art. 218 TFUE</span><span class="chev">▾</span></div>
+  <div class="bbody" id="b7-body"><div class="binner">
+    <p class="logica">La Comisión (o la AR en PESC) negocia; el Consejo decide; el PE tiene un papel que varía según la materia.</p>
+    <div class="fase"><div class="flabel">Apertura de negociaciones</div><span class="tag tmq">MQC</span> del Consejo autoriza y designa al negociador. En PESC: <span class="tag tu">unanimidad</span>. PE solo informado.</div>
+    <div class="fase"><div class="flabel">Celebración — régimen general</div><span class="tag tmq">MQC</span> del Consejo. PE: dictamen consultivo (no vinculante).</div>
+    <div class="fase"><div class="flabel">Celebración — con aprobación del PE</div>Para: acuerdos de asociación, adhesión al CEDH, repercusiones presupuestarias, ámbitos del PLO. PE aprueba <span class="tag ts">may. simple</span>.</div>
+    <div class="fase"><div class="flabel">Control previo del TJUE (art. 218.11)</div>Si el dictamen es <strong>negativo → el acuerdo no puede entrar en vigor</strong> salvo modificación de Tratados. Ej.: Dictamen 2/13 (2014) bloqueó adhesión al CEDH.</div>
+  </div></div></div>
+
+  <div class="bloque c08" id="b8">
+  <div class="bhdr" onclick="tog('b8')"><span class="bnum">08</span><span class="btitle">Recursos ante el TJUE</span><span class="bsub">Arts. 258–267, 277, 340 TFUE</span><span class="chev">▾</span></div>
+  <div class="bbody" id="b8-body"><div class="binner">
+    <p class="logica">Cada recurso tiene una función distinta según quién demanda, qué se impugna y qué efecto produce la sentencia.</p>
+    <div class="fase"><div class="flabel">Incumplimiento (arts. 258–260)</div>Comisión o EM demandan a un EM que viola el DUE. Fase administrativa + judicial. Sentencia declarativa; si no cumple → multa.</div>
+    <div class="fase"><div class="flabel">Anulación (art. 263) — plazo: 2 meses</div>Legitimados <strong>privilegiados</strong> (EM, Consejo, Comisión, PE) sin probar interés. Particulares: afectación directa e individual. Si prospera: nulidad <em>erga omnes</em>.</div>
+    <div class="fase"><div class="flabel">Omisión (art. 265)</div>La institución no actúa debiendo hacerlo. Requerimiento previo. Si en 2 meses no actúa → demanda.</div>
+    <div class="fase"><div class="flabel">Excepción de ilegalidad (art. 277)</div>Incidente dentro de otro proceso. Cuestiona un acto general sin el plazo de 2 meses. Efecto: solo <em>inter partes</em>.</div>
+    <div class="fase"><div class="flabel">Responsabilidad extracontractual (art. 340) — plazo: 5 años</div>Daños causados por las instituciones. Requiere: acto ilícito + daño real + nexo causal.</div>
+    <div class="fase"><div class="flabel">Cuestión prejudicial (art. 267)</div>El juez nacional pregunta al TJUE: <strong>interpretación</strong> o <strong>validez</strong>. Facultativa para tribunales no finales; <strong>obligatoria para la última instancia</strong>. Excepción: acto claro (CILFIT). Efecto: vinculante <em>erga omnes</em>.</div>
+  </div></div></div>
+</div>
+
+<!-- ═══════════════ TAB 2: FUNDAMENTOS ═══════════════ -->
+<div class="tp" id="t2">
+  <p class="ptitle">Fundamentos de la UE</p>
+  <p class="psub">Toca cada tarjeta para ver la descripción · Usa "Ocultar todo" para repasar</p>
+
+  <div class="bloque ca" id="fa">
+  <div class="bhdr" onclick="tog('fa')"><span class="bnum">A</span><span class="btitle">Valores de la UE (art. 2 TUE)</span><span class="bsub">Lista cerrada · 6 valores</span><span class="chev">▾</span></div>
+  <div class="bbody" id="fa-body"><div class="binner">
+    <p class="logica">Son el fundamento de todo el proceso de integración. Comunes a la UE y a los EEMM. Condición para ingresar y permanecer en la UE (criterios de Copenhague). También vinculan la acción exterior.</p>
+    <div class="qctrl">
+      <button class="btn pr" onclick="revealAll('vals')">Revelar todo</button>
+      <button class="btn" onclick="hideAll('vals')">Ocultar todo</button>
+    </div>
+    <div class="qgrid" id="vals">
+      <div class="qcard" onclick="flip(this)"><div class="fr">Dignidad humana</div><div class="bk">Base de todos los derechos. Ninguna norma puede atacarla. Pilar del sistema de DDHH.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Libertad</div><div class="bk">Libertades civiles, políticas y económicas. Base de las 4 libertades del mercado interior.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Democracia</div><div class="bk">Democracia representativa: PE elegido por sufragio universal. Iniciativa ciudadana (art. 11.4 TUE).</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Igualdad</div><div class="bk">Igualdad ante la ley. No discriminación por razón de sexo, raza, religión, origen nacional, etc.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Estado de Derecho</div><div class="bk">Toda actuación pública sujeta al Derecho. Control jurisdiccional por el TJUE.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Respeto de los DDHH <small>(incl. minorías)</small></div><div class="bk">Reforzado por la CDFUE (vinculante desde Lisboa) y la pendiente adhesión al CEDH.</div><div class="ht">toca para ver</div></div>
+    </div>
+  </div></div></div>
+
+  <div class="bloque cb" id="fb">
+  <div class="bhdr" onclick="tog('fb')"><span class="bnum">B</span><span class="btitle">Objetivos de la UE (art. 3 TUE)</span><span class="bsub">No es título competencial</span><span class="chev">▾</span></div>
+  <div class="bbody" id="fb-body"><div class="binner">
+    <p class="logica">Art. 3 TUE <strong>no es un título competencial</strong>: no habilita nuevas competencias. Sirve de parámetro de control: un acto contrario a los objetivos puede impugnarse ante el TJUE.</p>
+    <div class="lgrid">
+      <div class="li"><div class="num">1</div><strong>Paz y bienestar</strong><span>Promover la paz, los valores de la UE y el bienestar de los ciudadanos</span></div>
+      <div class="li"><div class="num">2</div><strong>Espacio LSJ</strong><span>Libertad, seguridad y justicia sin fronteras interiores</span></div>
+      <div class="li"><div class="num">3</div><strong>Mercado interior</strong><span>Espacio sin fronteras con libre circulación</span></div>
+      <div class="li"><div class="num">4</div><strong>Desarrollo sostenible</strong><span>Crecimiento económico, progreso social y medio ambiente</span></div>
+      <div class="li"><div class="num">5</div><strong>Cohesión</strong><span>Cohesión económica, social y territorial</span></div>
+      <div class="li"><div class="num">6</div><strong>UEM</strong><span>Unión Económica y Monetaria cuya moneda es el euro</span></div>
+    </div>
+  </div></div></div>
+
+  <div class="bloque cc" id="fc">
+  <div class="bhdr" onclick="tog('fc')"><span class="bnum">C</span><span class="btitle">Principios generales de la UE</span><span class="bsub">Arts. 1–5 TUE + Jurisprudencia</span><span class="chev">▾</span></div>
+  <div class="bbody" id="fc-body"><div class="binner">
+    <div class="qctrl">
+      <button class="btn pr" onclick="revealAll('prins')">Revelar todo</button>
+      <button class="btn" onclick="hideAll('prins')">Ocultar todo</button>
+    </div>
+    <div class="qgrid" id="prins">
+      <div class="qcard" onclick="flip(this)"><div class="fr">Primacía del DUE</div><div class="bk">Costa c. ENEL (1964). El DUE prevalece sobre el Derecho nacional, incluida la Constitución. El juez nacional debe inaplicar la norma interna contraria.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Efecto Directo</div><div class="bk">Van Gend en Loos (1963). Las normas de la UE producen efectos jurídicos por sí mismas. Particulares pueden invocar derechos si la norma es clara, precisa e incondicional.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Principio democrático</div><div class="bk">Arts. 2 y 9–12 TUE. La UE se basa en la democracia representativa. PE elegido por sufragio universal. Iniciativa legislativa popular: ≥1M ciudadanos (art. 11.4 TUE).</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Respeto a la identidad nacional</div><div class="bk">Art. 4.2 TUE. La UE respeta las funciones esenciales del Estado: integridad territorial, seguridad nacional, autoorganización. No es absoluto: debe respetar el art. 2 TUE.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Cooperación leal</div><div class="bk">Art. 4.3 TUE. Triple deber: (1) adoptar medidas para cumplir el DUE; (2) abstenerse de medidas contrarias a los fines del Tratado; (3) facilitar información a las instituciones.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Solidaridad</div><div class="bk">Preámbulo + art. 2 TUE. Cláusula de solidaridad (art. 222 TFUE): auxilio mutuo ante ataque o catástrofe. Cohesión (fondos estructurales). Asilo e inmigración (art. 80 TFUE).</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Transparencia y proximidad</div><div class="bk">Art. 1 TUE. Simplificar el sistema decisorio. Derecho de acceso a documentos (art. 15 TFUE). El Defensor del Pueblo Europeo materializa la proximidad.</div><div class="ht">toca para ver</div></div>
+    </div>
+  </div></div></div>
+</div>
+
+<!-- ═══════════════ TAB 3: COMPETENCIAS ═══════════════ -->
+<div class="tp" id="t3">
+  <p class="ptitle">Ámbito Competencial</p>
+  <p class="psub">Art. 5 TUE · Arts. 2–6 TFUE · Toca cada tarjeta para ver su contenido</p>
+
+  <div class="bloque ca" id="ca1">
+  <div class="bhdr" onclick="tog('ca1')"><span class="bnum">I</span><span class="btitle">Principio de atribución y características</span><span class="bsub">Arts. 5.2 y 4.1 TUE</span><span class="chev">▾</span></div>
+  <div class="bbody" id="ca1-body"><div class="binner">
+    <p class="logica">La UE no tiene competencias propias: solo puede actuar en los ámbitos atribuidos mediante los Tratados. Todo lo no atribuido permanece bajo soberanía nacional (cláusula residual, art. 4.1 TUE).</p>
+    <div class="band b-red">Características de las competencias de la UE</div>
+    <div class="qctrl">
+      <button class="btn pr" onclick="revealAll('caract')">Revelar todo</button>
+      <button class="btn" onclick="hideAll('caract')">Ocultar todo</button>
+    </div>
+    <div class="qgrid" id="caract">
+      <div class="qcard" onclick="flip(this)"><div class="fr">Expresa y limitada</div><div class="bk">Solo pueden ejercer las competencias atribuidas expresa y concretamente en los Tratados. El acto debe identificar su fundamento jurídico.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Específica</div><div class="bk">No son títulos abstractos sino habilitaciones específicas. No equivalen a competencias generales estatales.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Funcional</div><div class="bk">Dirigidas al cumplimiento de los objetivos de los Tratados. La UE no es un Estado: no tiene competencia general.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Irreversible</div><div class="bk">La atribución es definitiva (Costa c. ENEL, 1964). Los EEMM no las recuperan salvo modificación de Tratados (art. 48 TUE).</div><div class="ht">toca para ver</div></div>
+    </div>
+  </div></div></div>
+
+  <div class="bloque cb" id="ca2">
+  <div class="bhdr" onclick="tog('ca2')"><span class="bnum">II</span><span class="btitle">Competencias EXCLUSIVAS — Lista cerrada</span><span class="bsub">Art. 3 TFUE · art. 2.1</span><span class="chev">▾</span></div>
+  <div class="bbody" id="ca2-body"><div class="binner">
+    <p class="logica">Solo la UE puede legislar. Los EEMM únicamente pueden hacerlo si son expresamente habilitados por la UE, o para aplicar actos de la UE. Lista cerrada.</p>
+    <div class="qctrl">
+      <button class="btn pr" onclick="revealAll('excl')">Revelar todo</button>
+      <button class="btn" onclick="hideAll('excl')">Ocultar todo</button>
+    </div>
+    <div class="qgrid" id="excl">
+      <div class="qcard" onclick="flip(this)"><div class="fr">Unión aduanera</div><div class="bk">Arancel exterior común + libre circulación de mercancías dentro de la UE. Todo lo recaudado va a la Unión (salvo 25% de gestión).</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Normas de competencia del mercado interior</div><div class="bk">Normas sobre competencia leal (antitrust, ayudas de Estado) necesarias para el mercado interior.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Política monetaria (zona euro)</div><div class="bk">Solo para los EEMM cuya moneda es el euro. El BCE gestiona la política monetaria de forma independiente.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Conservación de recursos biológicos marinos</div><div class="bk">Dentro de la política pesquera común. Los EEMM no pueden fijar cuotas ni medidas de conservación por su cuenta.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Política comercial común</div><div class="bk">La UE negocia como bloque los tratados de comercio con terceros países (ej. CETA con Canadá). Aplica también antidumping.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Celebración de acuerdos internacionales (art. 3.2)</div><div class="bk">Exclusiva cuando: (a) previsto en acto legislativo de la UE, (b) necesario para ejercer competencia interna, o (c) pueda afectar a normas comunes (Doctrina AETR).</div><div class="ht">toca para ver</div></div>
+    </div>
+  </div></div></div>
+
+  <div class="bloque cc" id="ca3">
+  <div class="bhdr" onclick="tog('ca3')"><span class="bnum">III</span><span class="btitle">Competencias COMPARTIDAS — Lista ejemplificativa</span><span class="bsub">Art. 4 TFUE · art. 2.2</span><span class="chev">▾</span></div>
+  <div class="bbody" id="ca3-body"><div class="binner">
+    <p class="logica">La UE y los EEMM concurren a regularlas. Cuando la UE ejerce la competencia "ocupa el terreno" y desplaza al EEMM. Si deja de ejercerla, el EEMM puede volver. La UE debe justificar su intervención mediante subsidiariedad.</p>
+    <div class="band b-tel">Principales ámbitos</div>
+    <div class="lgrid">
+      <div class="li"><strong>Mercado interior</strong><span>(sentido general)</span></div>
+      <div class="li"><strong>Política social</strong><span>(algunos aspectos)</span></div>
+      <div class="li"><strong>Cohesión económica, social y territorial</strong></div>
+      <div class="li"><strong>Agricultura y pesca</strong><span>(excl. conservación de recursos)</span></div>
+      <div class="li"><strong>Medio ambiente</strong></div>
+      <div class="li"><strong>Protección de consumidores</strong></div>
+      <div class="li"><strong>Transportes</strong></div>
+      <div class="li"><strong>Redes transeuropeas</strong></div>
+      <div class="li"><strong>Energía</strong></div>
+      <div class="li"><strong>Espacio LSJ</strong></div>
+      <div class="li"><strong>Salud pública</strong><span>(asuntos comunes)</span></div>
+    </div>
+    <div class="band b-tel" style="margin-top:12px">Competencias "paralelas" (no excluyen al EM aunque la UE actúe)</div>
+    <div class="lgrid">
+      <div class="li"><strong>I+D+i</strong></div>
+      <div class="li"><strong>Cooperación al desarrollo y ayuda humanitaria</strong></div>
+    </div>
+  </div></div></div>
+
+  <div class="bloque cd" id="ca4">
+  <div class="bhdr" onclick="tog('ca4')"><span class="bnum">IV</span><span class="btitle">Competencias de APOYO, COORDINACIÓN o COMPLEMENTO</span><span class="bsub">Art. 6 TFUE · art. 2.5</span><span class="chev">▾</span></div>
+  <div class="bbody" id="ca4-body"><div class="binner">
+    <p class="logica">La UE solo apoya, coordina y complementa la acción de los EEMM. <strong>Queda absolutamente excluida la armonización legislativa</strong> (art. 2.5 in fine TFUE).</p>
+    <div class="qctrl">
+      <button class="btn pr" onclick="revealAll('apoyo')">Revelar todo</button>
+      <button class="btn" onclick="hideAll('apoyo')">Ocultar todo</button>
+    </div>
+    <div class="qgrid" id="apoyo">
+      <div class="qcard" onclick="flip(this)"><div class="fr">Salud humana</div><div class="bk">La UE puede financiar investigación y campañas de salud pública, pero los sistemas sanitarios son competencia estatal.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Industria</div><div class="bk">Fomento de la competitividad industrial europea. Sin armonización legislativa.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Cultura</div><div class="bk">Apoyo a la diversidad cultural y al patrimonio europeo común. No armonización.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Turismo</div><div class="bk">Coordinación de políticas nacionales de turismo. Sin armonización.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Educación, formación, juventud y deporte</div><div class="bk">Programas como Erasmus+. Sin armonización de planes de estudio nacionales.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Protección civil</div><div class="bk">Coordinación ante catástrofes. Sin perjuicio de la responsabilidad primaria de los EEMM.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Cooperación administrativa</div><div class="bk">Apoyo para mejorar la aplicación del DUE por las administraciones nacionales.</div><div class="ht">toca para ver</div></div>
+    </div>
+  </div></div></div>
+
+  <div class="bloque ce" id="ca5">
+  <div class="bhdr" onclick="tog('ca5')"><span class="bnum">V</span><span class="btitle">Principios que rigen el EJERCICIO de competencias</span><span class="bsub">Art. 5 TUE</span><span class="chev">▾</span></div>
+  <div class="bbody" id="ca5-body"><div class="binner">
+    <div class="qctrl">
+      <button class="btn pr" onclick="revealAll('pejr')">Revelar todo</button>
+      <button class="btn" onclick="hideAll('pejr')">Ocultar todo</button>
+    </div>
+    <div class="qgrid" id="pejr">
+      <div class="qcard" onclick="flip(this)"><div class="fr">Subsidiariedad <small>(solo competencias compartidas)</small></div><div class="bk">Art. 5.3 TUE. La UE interviene SOLO si el objetivo se logra mejor a escala europea. <strong>Alerta Temprana:</strong> Parlamentos nacionales tienen 8 semanas para pronunciarse. Tarjeta amarilla o naranja.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Proporcionalidad <small>(todas las competencias)</small></div><div class="bk">Art. 5.4 TUE. El contenido y la forma de la acción de la UE no excederán de lo necesario para alcanzar los objetivos. Cualquier acto puede impugnarse ante el TJUE.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Vis expansiva / Cláusula de imprevisión (art. 352 TFUE)</div><div class="bk">Permite actuar cuando un objetivo del Tratado lo exige y el Tratado no prevé las competencias necesarias. Proc.: Comisión + unanimidad Consejo + aprobación PE. Límites: no para PESC; no ampliar competencias ya reguladas. Ej.: MEDE, Erasmus.</div><div class="ht">toca para ver</div></div>
+    </div>
+  </div></div></div>
+</div>
+
+<!-- ═══════════════ TAB 4: CIUDADANÍA ═══════════════ -->
+<div class="tp" id="t4">
+  <p class="ptitle">Ciudadanía Europea</p>
+  <p class="psub">Arts. 20–25 TFUE · Toca cada tarjeta para ver su descripción</p>
+
+  <div class="bloque ca" id="ci1">
+  <div class="bhdr" onclick="tog('ci1')"><span class="bnum">I</span><span class="btitle">La ciudadanía de la UE — Concepto y naturaleza</span><span class="bsub">Art. 20 TFUE</span><span class="chev">▾</span></div>
+  <div class="bbody" id="ci1-body"><div class="binner">
+    <p class="logica">La ciudadanía de la UE es <strong>complementaria</strong> a la nacional, no sustitutiva. La condición sine qua non es ser nacional de un EM. Al perder la nacionalidad de un EM se pierde automáticamente la ciudadanía de la UE (Brexit).</p>
+    <div class="fase"><div class="flabel">Clave conceptual</div>Los derechos de ciudadanía europea <strong>no se tienen respecto de la Unión, sino frente al Estado del que no se es nacional</strong>. Crean derechos nuevos que pueden ejercerse en cualquier EM.</div>
+  </div></div></div>
+
+  <div class="bloque cb" id="ci2">
+  <div class="bhdr" onclick="tog('ci2')"><span class="bnum">II</span><span class="btitle">Derechos de los ciudadanos europeos</span><span class="bsub">Art. 20.2 TFUE · 7 derechos</span><span class="chev">▾</span></div>
+  <div class="bbody" id="ci2-body"><div class="binner">
+    <p class="logica">Estatuto jurídico de ciudadanía (art. 20.2 TFUE). Se ejercen principalmente en el EM de residencia que no es el propio.</p>
+    <div class="qctrl">
+      <button class="btn pr" onclick="revealAll('dcit')">Revelar todo</button>
+      <button class="btn" onclick="hideAll('dcit')">Ocultar todo</button>
+    </div>
+    <div class="qgrid" id="dcit">
+      <div class="qcard" onclick="flip(this)"><div class="fr">① Libre circulación y residencia</div><div class="bk">Art. 21 TFUE. <strong>&lt;3 meses:</strong> irrestricto. <strong>&gt;3 meses:</strong> requiere trabajo o recursos económicos suficientes + seguro médico.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">② Participación política en el lugar de residencia</div><div class="bk">Art. 22 TFUE. Derecho a votar y ser elegido en elecciones municipales y al PE en el EM de residencia, en las mismas condiciones que los nacionales.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">③ Protección consular fuera de la UE</div><div class="bk">Art. 23 TFUE. Si el ciudadano de la UE está en un tercer país sin representación de su EM, puede acogerse a la protección de cualquier otro EM.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">④ Derecho de petición ante el PE</div><div class="bk">Art. 24 TFUE. Cualquier ciudadano puede dirigir peticiones escritas al PE sobre asuntos de competencia de la UE que le afecten directamente.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">⑤ Defensor del Pueblo / Buena administración</div><div class="bk">Art. 24 TFUE. Derecho a presentar reclamaciones ante el Defensor del Pueblo Europeo por casos de mala administración de instituciones de la UE.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">⑥ Acceso a documentos de la UE</div><div class="bk">Art. 15 TFUE. Derecho fundamental a acceder a los documentos de las instituciones, órganos y organismos de la UE.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">⑦ Iniciativa ciudadana europea</div><div class="bk">Art. 11.4 TUE. Al menos 1 millón de ciudadanos de un número significativo de EEMM pueden invitar a la Comisión a presentar una propuesta legislativa.</div><div class="ht">toca para ver</div></div>
+    </div>
+  </div></div></div>
+
+  <div class="bloque cc" id="ci3">
+  <div class="bhdr" onclick="tog('ci3')"><span class="bnum">III</span><span class="btitle">Las 4 Libertades del Mercado Interior</span><span class="bsub">Art. 26 TFUE · AUE 1986</span><span class="chev">▾</span></div>
+  <div class="bbody" id="ci3-body"><div class="binner">
+    <p class="logica">El mercado interior = espacio sin fronteras interiores donde las 4 libertades están garantizadas en condiciones de competencia no falseada. Introducido por el AUE (1986). Cada libertad tiene excepciones tasadas, interpretadas restrictivamente por el TJUE.</p>
+    <div class="qctrl">
+      <button class="btn pr" onclick="revealAll('lib4')">Revelar todo</button>
+      <button class="btn" onclick="hideAll('lib4')">Ocultar todo</button>
+    </div>
+    <div class="qgrid" id="lib4">
+      <div class="qcard" onclick="flip(this)"><div class="fr">① Libre circulación de mercancías <small>Arts. 28–37 y 110 TFUE</small></div><div class="bk"><strong>Competencia exclusiva.</strong> Internamente: elimina aranceles y MEDE. <strong>Fórmula Dassonville (1974):</strong> toda normativa susceptible de obstaculizar directa o indirectamente el comercio. Externamente: arancel aduanero común. Excepción: Cassis de Dijon (reconocimiento mutuo).</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">② Libre circulación de personas <small>Art. 26 TFUE</small></div><div class="bk">Fundamento: mercado interior (art. 26), NO ciudadanía. Aplica a <strong>todas</strong> las personas presentes en la UE. No confundir con libre circulación de trabajadores (art. 45 TFUE), que sí es derecho de ciudadanía.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">③ Libre circulación de servicios y establecimiento <small>Arts. 49–62 TFUE</small></div><div class="bk"><strong>Establecimiento (art. 49):</strong> instalación permanente para actividad independiente. <strong>Servicios (art. 56):</strong> actividad independiente, transfronteriza, temporal, sin instalación fija y <strong>a cambio de una remuneración</strong>.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">④ Libre circulación de capitales y pagos <small>Arts. 63–66 TFUE</small></div><div class="bk">La más amplia: aplica también respecto de terceros países. Prohíbe restricciones a movimientos de capital y pagos. Excepciones: razones de seguridad, lucha contra fraude fiscal y blanqueo, dificultades graves de balanza de pagos.</div><div class="ht">toca para ver</div></div>
+    </div>
+  </div></div></div>
+</div>
+
+<!-- ═══════════════ TAB 5: FINANCIACIÓN ═══════════════ -->
+<div class="tp" id="t5">
+  <p class="ptitle">Financiación de la UE</p>
+  <p class="psub">Arts. 310–325 TFUE · Toca cada tarjeta para ver el contenido</p>
+
+  <div class="bloque ca" id="fi1">
+  <div class="bhdr" onclick="tog('fi1')"><span class="bnum">I</span><span class="btitle">Principios del Presupuesto de la UE</span><span class="bsub">Art. 310 TFUE · 8 principios</span><span class="chev">▾</span></div>
+  <div class="bbody" id="fi1-body"><div class="binner">
+    <div class="qctrl">
+      <button class="btn pr" onclick="revealAll('pres')">Revelar todo</button>
+      <button class="btn" onclick="hideAll('pres')">Ocultar todo</button>
+    </div>
+    <div class="qgrid" id="pres">
+      <div class="qcard" onclick="flip(this)"><div class="fr">Unidad</div><div class="bk">En un solo acto normativo se incluyen todos los ingresos y todos los gastos (art. 310.1 TFUE). No puede haber presupuestos paralelos fuera del documento único.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Universalidad</div><div class="bk">El conjunto total de ingresos cubre el conjunto total de gastos. No puede haber ingresos afectados específicamente a un gasto concreto.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Anualidad</div><div class="bk">Arts. 310.1 y 313 TFUE. Los créditos se votan año a año. Si no hay presupuesto aprobado → dozavas partes del ejercicio anterior.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Especialidad</div><div class="bk">Art. 316 TFUE. Los créditos se acuerdan de forma detallada: se identifica concretamente cada fuente de ingreso y cada partida de gasto.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Equilibrio</div><div class="bk">Los ingresos y los gastos deben equilibrarse. La UE no puede endeudarse (en principio). Excepción: instrumentos extraordinarios como el NGEU.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Buena gestión financiera</div><div class="bk">Los créditos deben ejecutarse con economía, eficacia y eficiencia. Ejecución: Comisión. Control externo: Tribunal de Cuentas (técnico) + PE (político, mediante descargo).</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Publicidad</div><div class="bk">El presupuesto debe publicarse en el DOUE. Transparencia en la elaboración, ejecución y control.</div><div class="ht">toca para ver</div></div>
+      <div class="qcard" onclick="flip(this)"><div class="fr">Enunciación en euros</div><div class="bk">Desde 1999 (antes en ECUs). Todos los importes se expresan y ejecutan en euros.</div><div class="ht">toca para ver</div></div>
+    </div>
+  </div></div></div>
+
+  <div class="bloque cb" id="fi2">
+  <div class="bhdr" onclick="tog('fi2')"><span class="bnum">II</span><span class="btitle">Recursos propios — Ingresos de la UE</span><span class="bsub">Art. 311 TFUE</span><span class="chev">▾</span></div>
+  <div class="bbody" id="fi2-body"><div class="binner">
+    <p class="logica">Desde los Tratados de Luxemburgo (1970) y Bruselas (1975) la UE se financia con recursos propios, no con contribuciones de los EEMM. Hay cuatro categorías.</p>
+    <div class="lgrid">
+      <div class="li"><div class="num">~13%</div><strong>Recursos propios tradicionales</strong><span>Derechos arancelarios + exacciones sobre importaciones agrícolas. Los EEMM retienen el 25% por gastos de recaudación.</span></div>
+      <div class="li"><div class="num">~11%</div><strong>Recurso IVA</strong><span>Un porcentaje uniforme (0,3%) sobre la base imponible del IVA armonizado de cada EM. Limitado al 50% de la RNB.</span></div>
+      <div class="li"><div class="num">~65%</div><strong>Recurso RNB</strong><span>Porcentaje uniforme aplicado a la Renta Nacional Bruta de cada EM. Principal fuente. Tiene carácter complementario y de equilibrio.</span></div>
+      <div class="li"><div class="num">desde 2021</div><strong>Recurso plástico</strong><span>Contribución basada en residuos de envases plásticos no reciclados. Tarifa: 0,80 €/kg con mecanismo de corrección.</span></div>
+    </div>
+    <div class="fase" style="margin-top:10px"><div class="flabel">Otros ingresos (~11%)</div>Impuesto sobre remuneraciones de funcionarios, intereses por demora, multas, venta de publicaciones, excedente del ejercicio anterior.</div>
+  </div></div></div>
+
+  <div class="bloque cc" id="fi3">
+  <div class="bhdr" onclick="tog('fi3')"><span class="bnum">III</span><span class="btitle">Gastos — MFP 2021–2027</span><span class="bsub">Art. 312 TFUE</span><span class="chev">▾</span></div>
+  <div class="bbody" id="fi3-body"><div class="binner">
+    <p class="logica">El MFP fija los techos máximos de gasto. El MFP 2021–2027 se complementó con el Next Generation EU (NGEU), instrumento extraordinario de recuperación post-COVID de 806.900 M€.</p>
+    <div class="lgrid">
+      <div class="li"><div class="num">7%</div><strong>Mercado único, innovación y digital</strong></div>
+      <div class="li"><div class="num">56%</div><strong>Cohesión, resiliencia y valores</strong><span>(mayor partida, incluye fondos estructurales y NGEU)</span></div>
+      <div class="li"><div class="num">19%</div><strong>Recursos naturales y medio ambiente</strong><span>(PAC, fondo de transición ecológica)</span></div>
+      <div class="li"><div class="num">10%</div><strong>Migración y gestión de fronteras</strong></div>
+      <div class="li"><div class="num">1%</div><strong>Seguridad y defensa</strong></div>
+      <div class="li"><div class="num">4%</div><strong>Barrio y mundo</strong><span>(acción exterior)</span></div>
+      <div class="li"><div class="num">3%</div><strong>Administración pública europea</strong></div>
+    </div>
+  </div></div></div>
+</div>
+
+</main>
+
+<!-- ═══════════════ BOTTOM NAV ═══════════════ -->
+<nav class="bnav">
+  <button class="ni act" onclick="showTab('t1',this)" aria-label="Procedimientos">
+    <span class="ni-ico">⚙️</span><span class="ni-lbl">Proced.</span>
+  </button>
+  <button class="ni" onclick="showTab('t2',this)" aria-label="Fundamentos">
+    <span class="ni-ico">🏛️</span><span class="ni-lbl">Fundam.</span>
+  </button>
+  <button class="ni" onclick="showTab('t3',this)" aria-label="Competencias">
+    <span class="ni-ico">📐</span><span class="ni-lbl">Compet.</span>
+  </button>
+  <button class="ni" onclick="showTab('t4',this)" aria-label="Ciudadanía">
+    <span class="ni-ico">🧑‍🤝‍🧑</span><span class="ni-lbl">Ciudad.</span>
+  </button>
+  <button class="ni" onclick="showTab('t5',this)" aria-label="Financiación">
+    <span class="ni-ico">💶</span><span class="ni-lbl">Financ.</span>
+  </button>
+</nav>
+
+<script>
+function showTab(id,btn){
+  document.querySelectorAll('.tp').forEach(p=>p.classList.remove('act'));
+  document.querySelectorAll('.ni').forEach(b=>b.classList.remove('act'));
+  document.getElementById(id).classList.add('act');
+  btn.classList.add('act');
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function tog(id){
+  const bloque=document.getElementById(id);
+  const body=document.getElementById(id+'-body');
+  body.classList.toggle('show');
+  bloque.classList.toggle('open');
+}
+function flip(card){card.classList.toggle('rev')}
+function revealAll(gid){document.querySelectorAll('#'+gid+' .qcard').forEach(c=>c.classList.add('rev'))}
+function hideAll(gid){document.querySelectorAll('#'+gid+' .qcard').forEach(c=>c.classList.remove('rev'))}
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
